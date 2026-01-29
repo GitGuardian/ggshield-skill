@@ -1,11 +1,11 @@
 ---
 name: ggshield-scanner
 description: Detect 500+ types of hardcoded secrets (API keys, credentials, tokens) before they leak into git. Wraps GitGuardian's ggshield CLI.
-homepage: https://github.com/achillemascia/ggshield-skill
 metadata:
-  requires:
-    bins: ["ggshield"]
-    env: ["GITGUARDIAN_API_KEY"]
+  clawdbot:
+    requires:
+      bins: ["ggshield"]
+      env: ["GITGUARDIAN_API_KEY"]
 ---
 
 # ggshield Secret Scanner
