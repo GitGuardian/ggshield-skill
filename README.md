@@ -211,6 +211,68 @@ EOF
 uv run pytest test_skill.py -v
 ```
 
+## Testing with Moltbot (Local Integration Test)
+
+Before publishing, you can test the skill with a local Moltbot installation.
+
+### 1. Install Moltbot
+
+```bash
+# Quick install
+curl -fsSL https://molt.bot/install.sh | bash
+
+# Or via npm
+npm install -g moltbot@latest
+
+# Run onboarding
+moltbot onboard --install-daemon
+```
+
+### 2. Set up the API key in your shell
+
+Add to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+export GITGUARDIAN_API_KEY="your-api-key-here"
+```
+
+Then reload: `source ~/.zshrc`
+
+This way Moltbot picks up the key from your environment - no need to put it in config files.
+
+### 3. Add your skill locally
+
+```bash
+# Create the managed skills folder
+mkdir -p ~/.clawdbot/skills
+
+# Symlink your skill for live development
+ln -s "$(pwd)" ~/.clawdbot/skills/ggshield-scanner
+```
+
+### 4. Verify your skill is recognized
+
+```bash
+# List all skills
+moltbot skills list
+
+# Check if it's eligible (requirements met)
+moltbot skills list --eligible
+
+# Get info about your skill
+moltbot skills info ggshield-scanner
+```
+
+### 5. Test with the agent
+
+```bash
+# Start an interactive chat
+moltbot tui
+
+# Or send a message directly
+moltbot message "Scan the current directory for secrets"
+```
+
 ## Publishing to MoltHub
 
 ### 1. Login to MoltHub
