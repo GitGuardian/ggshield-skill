@@ -1,6 +1,7 @@
 ---
 name: ggshield-scanner
 description: Detect 500+ types of hardcoded secrets (API keys, credentials, tokens) before they leak into git. Wraps GitGuardian's ggshield CLI.
+homepage: https://github.com/GitGuardian/ggshield-skill
 metadata:
   clawdbot:
     requires:
