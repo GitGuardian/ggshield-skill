@@ -2,6 +2,19 @@
 
 A MoltHub skill that wraps [GitGuardian's ggshield](https://github.com/GitGuardian/ggshield) CLI for detecting hardcoded secrets in your code.
 
+## What is a MoltHub Skill?
+
+MoltHub skills are **capabilities for AI agents** (like Cursor, Claude Code, Moltbot, etc.). When you install this skill, your AI agent gains the ability to scan code for secrets.
+
+**This is NOT a CLI tool you run in the terminal.** Instead, you ask your AI agent to use it:
+
+```
+You: "Scan this repository for secrets"
+Agent: [uses ggshield skill] ✅ Repository clean: 0 secrets found
+```
+
+The skill provides the AI agent with methods it can call on your behalf.
+
 ## What This Skill Does
 
 Scans your code for 500+ types of hardcoded secrets before they're committed to git:
@@ -26,9 +39,9 @@ This skill **wraps the ggshield CLI** - it doesn't embed it. Users need:
 2. **GitGuardian API Key** (free):
    - Sign up at https://dashboard.gitguardian.com
    - Generate an API key in Settings
-   - Set environment variable:
+   - Create a `.env` file:
    ```bash
-   export GITGUARDIAN_API_KEY="your-api-key"
+   echo 'GITGUARDIAN_API_KEY=your-api-key-here' > .env
    ```
 
 ## Installation
@@ -46,38 +59,40 @@ Clone this repo into your skills directory:
 git clone https://github.com/achillemascia/ggshield-skill.git ~/.moltbot/skills/ggshield-scanner
 ```
 
-## Commands
+## Available Methods
 
-| Command | Description |
-|---------|-------------|
-| `scan-repo <path>` | Scan entire git repository for secrets |
-| `scan-file <path>` | Scan a single file |
-| `scan-staged` | Scan only staged git changes (fast pre-commit) |
-| `install-hooks [type]` | Install git pre-commit or pre-push hook |
-| `scan-docker <image>` | Scan Docker image layers for secrets |
+| Method | Description |
+|--------|-------------|
+| `scan_repo(path)` | Scan entire git repository for secrets |
+| `scan_file(path)` | Scan a single file |
+| `scan_staged()` | Scan only staged git changes (fast pre-commit) |
+| `install_hooks(type)` | Install git pre-commit or pre-push hook |
+| `scan_docker(image)` | Scan Docker image layers for secrets |
 
-## Usage Examples
+## How AI Agents Use This Skill
 
+When an AI agent has this skill installed, you can ask it to scan for secrets in natural language:
+
+| You say | Agent does |
+|---------|------------|
+| "Scan this repo for secrets" | Calls `scan_repo(".")` |
+| "Check if config.py has any hardcoded keys" | Calls `scan_file("config.py")` |
+| "Are my staged changes safe to commit?" | Calls `scan_staged()` |
+| "Set up a pre-commit hook to catch secrets" | Calls `install_hooks("pre-commit")` |
+| "Scan my Docker image for secrets" | Calls `scan_docker("myapp:latest")` |
+
+**Example conversation:**
 ```
-@agent scan-repo .
-✅ Repository clean: .
+You: Before I push, can you check if there are any secrets in my staged changes?
 
-@agent scan-file config.py
-❌ Secrets found in config.py:
-   - AWS Access Key ID at line 42
+Agent: I'll scan your staged changes for secrets.
 
-@agent scan-staged
-✅ Staged changes are clean
+       ✅ Staged changes are clean
 
-@agent install-hooks
-✅ Installed pre-commit hook.
-From now on, commits with secrets will be blocked.
-
-@agent scan-docker myapp:latest
-✅ Docker image myapp:latest is clean
+       No hardcoded secrets detected. Safe to commit!
 ```
 
-## Local Testing
+## Local Development & Testing
 
 ### 1. Set up environment
 
@@ -87,14 +102,14 @@ cd ggshield-skill
 # Install dependencies
 uv sync
 
-# Set API key
-export GITGUARDIAN_API_KEY="your-api-key"
+# Create .env file with your API key
+echo 'GITGUARDIAN_API_KEY=your-api-key-here' > .env
 ```
 
 ### 2. Test the module imports
 
 ```bash
-python -c "from ggshield_skill import GGShieldSkill; s = GGShieldSkill(); print(s.name)"
+uv run python -c "from ggshield_skill import GGShieldSkill; s = GGShieldSkill(); print(s.name)"
 # Output: ggshield
 ```
 
@@ -107,9 +122,9 @@ echo 'AWS_KEY="AKIAIOSFODNN7EXAMPLE"' > test-data/secrets.py
 echo 'SLACK_TOKEN="xoxb-1234567890-abcdefghij"' >> test-data/secrets.py
 ```
 
-Run a scan:
+Run a scan (loads API key from .env):
 ```bash
-python -c "
+export $(cat .env | xargs) && uv run python -c "
 import asyncio
 from ggshield_skill import GGShieldSkill
 
@@ -125,28 +140,24 @@ asyncio.run(test())
 ### 4. Test all methods
 
 ```bash
-python -c "
+export $(cat .env | xargs) && uv run python -c "
 import asyncio
 from ggshield_skill import GGShieldSkill
 
 async def test_all():
     s = GGShieldSkill()
 
-    # Test repo scan
     print('=== scan_repo ===')
     print(await s.scan_repo('.'))
 
-    # Test file scan (non-existent - should error gracefully)
-    print('\n=== scan_file (missing) ===')
-    print(await s.scan_file('/nonexistent.py'))
+    print('\n=== scan_file ===')
+    print(await s.scan_file('./ggshield_skill.py'))
 
-    # Test staged scan
     print('\n=== scan_staged ===')
     print(await s.scan_staged())
 
-    # Test docker scan (image probably doesn't exist)
-    print('\n=== scan_docker ===')
-    print(await s.scan_docker('nonexistent:latest'))
+    print('\n=== scan_file (missing - should error) ===')
+    print(await s.scan_file('/nonexistent.py'))
 
 asyncio.run(test_all())
 "
@@ -157,7 +168,6 @@ asyncio.run(test_all())
 ```bash
 uv add --dev pytest pytest-asyncio
 
-# Create a simple test
 cat > test_skill.py << 'EOF'
 import pytest
 from ggshield_skill import GGShieldSkill
@@ -198,7 +208,7 @@ async def test_scan_repo_not_found():
     assert "❌" in result
 EOF
 
-pytest test_skill.py -v
+uv run pytest test_skill.py -v
 ```
 
 ## Publishing to MoltHub
@@ -237,6 +247,8 @@ ggshield-skill/
 ├── ggshield_skill.py  # Main Python implementation
 ├── pyproject.toml     # uv/pip dependencies
 ├── README.md          # This file
+├── .env               # Your API key (not committed)
+├── .env.example       # Example .env file
 ├── .gitignore
 └── LICENSE            # MIT
 ```
