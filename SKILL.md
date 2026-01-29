@@ -340,7 +340,7 @@ export GITGUARDIAN_API_KEY="your-enterprise-key"
 
 ## Support
 
-- **Bug reports**: https://github.com/achillemascia/ggshield-skill/issues
+- **Bug reports**: https://github.com/GitGuardian/ggshield-skill/issues
 - **Questions**: Open an issue or comment on ClawdHub
 - **ggshield issues**: https://github.com/GitGuardian/ggshield/issues
 
@@ -357,4 +357,4 @@ MIT License - See LICENSE file
 
 **Version**: 1.0.0
 **Last updated**: January 2026
-**Maintainer**: achillemascia
+**Maintainer**: GitGuardian
