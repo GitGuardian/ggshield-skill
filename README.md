@@ -1,0 +1,1 @@
+# ggshield Secret Scanner
