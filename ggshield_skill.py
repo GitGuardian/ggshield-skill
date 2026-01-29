@@ -188,7 +188,7 @@ class GGShieldSkill:
 
         try:
             exit_code, stdout, stderr = self._run_ggshield(
-                "secret", "scan", "pre-commit", "--staged"
+                "secret", "scan", "pre-commit"
             )
 
             if exit_code == 0:
